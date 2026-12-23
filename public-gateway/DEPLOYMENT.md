@@ -30,7 +30,7 @@ tailscale funnel status
 tailscale funnel --bg --https=10000 http://127.0.0.1:18842
 tailscale funnel status
 ```
-Always substitute your chosen ports and check that any pre-existing entries remain unchanged. Browser opens https://your-computer.your-tailnet.ts.net:10000/. Sign in and allow microphone permission. The publicly served setup form is hidden and its endpoint is blocked. Paid requests are rate-limited and require the signed secure owner cookie plus exact Origin. This is a single-owner gateway; never share your password or offer anonymous use.
+Always substitute your chosen ports and check that any pre-existing entries remain unchanged. Browser opens https://your-computer.your-tailnet.ts.net:10000/. Sign in and allow microphone permission. The publicly served setup form is hidden and its endpoint is blocked. The login form requires a short-lived, single-use signed token and matching Strict, HttpOnly, Secure cookie; missing/null Origin is allowed only for valid same-site login forms. Paid requests are rate-limited and still require the signed secure owner cookie plus exact Origin. This is a single-owner gateway; never share your password or offer anonymous use.
 
 To disable only this entry:
 ```powershell
