@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.local
+*.key
+*.pem
+*.wav
+*.mp3
+*.ogg
+*.webm
+*.log
+recordings/
+backup*/
+tencent-trial-usage.json*
+.DS_Store

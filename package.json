@@ -1,0 +1,19 @@
+{
+  "name": "speaking-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --check server.mjs && node --check public/app.js && node test-tencent.mjs"
+  },
+  "dependencies": {
+    "microsoft-cognitiveservices-speech-sdk": "1.53.0",
+    "ws": "8.23.4",
+    "https-proxy-agent": "7.0.6"
+  },
+  "description": "Private, voice-first English conversation and acoustic pronunciation coaching.",
+  "engines": {
+    "node": ">=22"
+  }
+}
