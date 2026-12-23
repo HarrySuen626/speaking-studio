@@ -5,4 +5,14 @@ assert.throws(()=>signedUrl(credentials,1700000000,123,'abc','a&invalid'));
 const target=normalizeTencent([{SentenceId:-1,PronAccuracy:.806,PronFluency:.92,Words:[{Word:'happy',PronAccuracy:79.6,MatchTag:0,PhoneInfos:[{Phone:'h',ReferencePhone:'hh',PronAccuracy:.85,Stress:true,DetectedStress:false,MatchTag:1}]}]}],'happy');
 assert.equal(target.mode,'target');assert.equal(target.target,'happy');assert.equal(target.accuracy,80.6);assert.equal(target.words[0].score,79.6);
 assert.deepEqual(target.words[0].phonemes[0],{phoneme:'hh',heard:'h',score:85,match:1,expectedStress:true,detectedStress:false});
-console.log('Mock Tencent target normalization passed');\n
+console.log('Mock Tencent target normalization passed');
+
+
+const fs = await import('node:fs');
+const vm = await import('node:vm');
+let attempts=99;
+const sandbox=vm.createContext({URL,JSON,Number,Math,fileURLToPath:()=>'',readFileSync:()=>JSON.stringify({attempts}),writeFileSync:(_,text)=>{attempts=JSON.parse(text).attempts},renameSync(){}});
+const source=fs.readFileSync(new URL('./tencent.mjs',import.meta.url),'utf8').replace(/^import .*$/gm,'').replace(/\bexport /g,'').replace('import.meta.url','"file:///test.mjs"');
+vm.runInContext(source+'; reserve(); reserve();',sandbox);
+assert.equal(attempts,101);assert.equal(vm.runInContext('quota().limit',sandbox),null);
+console.log('Mock Tencent request counter crosses 100 without capping; production quota untouched');

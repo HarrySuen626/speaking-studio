@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Live spoken cues start or finish word practice. Stay on one target for as many measured attempts as the coach and learner need; no fixed end after two attempts or preset timer.
+- Show target and detected sounds, IPA/ambiguous symbol mappings, per-sound scores and available stress evidence beside the score history.
+- Keep the target when a measurement is unreliable. Coach completion or Skip returns to ordinary conversation.
+- Continue counting Tencent request attempts but remove the fixed local 100-request cutoff. Account billing and gateway rate limits are unchanged.
+
 ## 0.2.0
 
 - Free talk shows a score chip for every returned word in spoken order.

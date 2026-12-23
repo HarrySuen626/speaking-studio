@@ -3,9 +3,9 @@ import WebSocket from 'ws';
 import {HttpsProxyAgent} from 'https-proxy-agent';
 import {readFileSync,writeFileSync,renameSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-const usageFile=fileURLToPath(new URL('./tencent-trial-usage.json',import.meta.url)), limit=100;
+const usageFile=fileURLToPath(new URL('./tencent-trial-usage.json',import.meta.url)), limit=null;
 export function usage(){try{const x=JSON.parse(readFileSync(usageFile,'utf8'));if(!Number.isSafeInteger(x.attempts)||x.attempts<0)throw Error('Invalid quota state');return x.attempts;}catch(e){if(e.code==='ENOENT')return 0;throw e;}}
-function reserve(){let n=usage();if(n>=limit)throw Error('Local Tencent trial limit reached (100 requests); ask to extend it.');writeFileSync(usageFile+'.tmp',JSON.stringify({attempts:n+1}),'utf8');renameSync(usageFile+'.tmp',usageFile);}
+function reserve(){let n=usage();writeFileSync(usageFile+'.tmp',JSON.stringify({attempts:n+1}),'utf8');renameSync(usageFile+'.tmp',usageFile);}
 export function quota(){return {used:usage(),limit};}
 export const validTarget = word => typeof word==="string" && /^[A-Za-z]{2,28}(?:['-][A-Za-z]{1,10})?$/.test(word) && word.length<=32;
 export function signedUrl({appid,secretid,secretkey}, now=Math.floor(Date.now()/1000), nonce=randomInt(1,999999999), voice=randomUUID(), target=null){

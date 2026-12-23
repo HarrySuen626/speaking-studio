@@ -10,7 +10,7 @@
 - 腾讯云智聆口语评测新版（默认选用自由说模式）：准确度、流利度、识别文字及逐词得分，音素/重音细节以服务实际返回为准。如果未提供音素或韵律，不编造结果。
 - 每轮评测会显示所有返回词的分数，并经 GPT-Live data channel 注入会话。明显低分的词可触发腾讯单词纠错跟读。
 - Azure Speech 可作为备选后端，尚未完成实测。
-- 内置 100 次腾讯云评测请求的本地试用上限（持久记录请求尝试次数，非腾讯云实际计费单位或账户账单上限）。
+- 持续记录腾讯评测请求尝试次数，不再设置本地次数上限。该计数并非腾讯实际计费单位，也不会阻止套餐外费用。
 - 浏览器响应式布局；主服务仅绑定本机，可选用独立的密码认证 HTTPS 网关让手机安全访问。
 
 ## Installation (Windows / other Node platforms)
@@ -40,7 +40,7 @@ No credential is included with this project. Never commit your actual `.env`.
 3. Enter credentials into the local Service setup form (or environment variables).
 4. If direct network access to `soe.cloud.tencent.com` fails and you already have a permitted local HTTP CONNECT proxy, set `TENCENT_PROXY` before starting the app. Do not change system-wide proxy settings merely for this app.
 
-See [Tencent SOE new API docs](https://cloud.tencent.com/document/product/1774/107497) and [current pricing](https://cloud.tencent.com/document/product/1774/107342). A resource pack may transition to pay-as-you-go when exhausted; review the provider's actual usage and billing independently of this prototype's local request cap.
+See [Tencent SOE new API docs](https://cloud.tencent.com/document/product/1774/107497) and [current pricing](https://cloud.tencent.com/document/product/1774/107342). A resource pack may transition to pay-as-you-go when exhausted; check actual usage, unit charges and any package limits in your provider console. The local request counter is not a spending limit.
 
 ### OpenAI setup
 
@@ -57,9 +57,11 @@ Microphone (browser)
                 browser data channel ── GPT-Live coaching
 ```
 
-The browser displays provider measurements and GPT-Live acknowledgments. Acknowledgment means context was accepted, not that a correction was necessarily spoken or correct. Accuracy/fluency scores are estimates, not proof of linguistic correctness. Free speech (Tencent mode 3) is used to screen for weak words. It does not establish a specific sound error. If a clearly weak word is found, the coach models it and the browser listens for an isolated attempt after the coach event is acknowledged. Mode 4 sends only the target word as its reference. Expected and detected phones and stress flags are used only when the assessment returns them. The first targeted score is the baseline; one retry on the same target and mode is used for comparison. The prompt resumes the original topic afterwards.
+The browser displays provider measurements and GPT-Live acknowledgments. Acknowledgment means context was accepted, not that a correction was necessarily spoken or correct. Accuracy/fluency scores are estimates, not proof of linguistic correctness. Free speech (Tencent mode 3) screens for weak words; it does not identify exact sound errors. When the coach models an isolated word and ends with **“Your turn to practice.”**, the app waits for the next user utterance and sends a mode-4 assessment for that same word. The drill remains active between attempts, including after an unreliable result, and shows the same-word score history. The coach decides when to speak **“Practice complete.”** and return to the original topic. There is no fixed number of attempts or completion timeout.
 
-The automatic drill is capped at three per browser session, with a cooldown and time limit. Use **Skip drill** at any time; use **Record manually** if the coach acknowledgment does not arrive. Each measured attempt spends one assessment request, and an already-submitted request is not refundable when skipped. No repeated requests are sent automatically for the same audio. The drill requires Tencent and does not use Azure.
+The drill displays expected and detected sounds, raw SOE codes, IPA mappings, and available acoustic scores or stress flags. IPA alternatives are explicitly ambiguous; the detected phones and stress flags are estimates, not definitive diagnoses. Use **Skip drill** anytime, or **Record manually** if the audio cue fails. An active drill requires Tencent (not Azure); ordinary conversation still applies a cooldown and a limit of three separate drill entries per browser session.
+
+Each assessment attempt, including retries, contributes to the local Tencent request counter. There is **no default local request cap**. Failed requests may count locally; provider billing units and counters can differ. Review your package, usage and account controls in the provider console. The gateway's per-minute rate limit is separate.
 
 ### Security and privacy
 
@@ -80,7 +82,7 @@ Run `npm test`: JavaScript syntax checks and offline tests for Tencent request s
 
 ## Version
 
-0.2.0 — automatic targeted pronunciation coaching and redesigned responsive interface. This is an experimental prototype. API credentials and personal deployment settings are never included. No license is specified; consult the owner before redistribution.
+0.3.0 — coach-controlled pronunciation practice and visible IPA evidence. This is an experimental prototype. API credentials and personal deployment settings are never included. No license is specified; consult the owner before redistribution.
 
 ## Optional public HTTPS access / 公网访问
 
