@@ -11,7 +11,7 @@
 - 每轮评测的结构化结果通过 GPT-Live data channel 注入会话；重要的发音问题可触发简洁指导，复读同词时提供分数比较。
 - Azure Speech 可作为备选后端，尚未完成实测。
 - 内置 100 次腾讯云评测请求的本地试用上限（持久记录请求尝试次数，非腾讯云实际计费单位或账户账单上限）。
-- 浏览器响应式布局；当前仅绑定本机，手机尚未完成认证 HTTPS 部署。
+- 浏览器响应式布局；主服务仅绑定本机，可选用独立的密码认证 HTTPS 网关让手机安全访问。
 
 ## Installation (Windows / other Node platforms)
 
@@ -79,3 +79,7 @@ Run `npm test`: JavaScript syntax checks and offline Tencent request signing/ass
 ## Version
 
 0.1.0 — initial desktop proof of concept. This repository intentionally remains private until publication settings and licensing are explicitly chosen.
+
+## Optional public HTTPS access / 公网访问
+
+Keep the provider-credential backend on loopback. The optional [password-protected gateway](public-gateway/DEPLOYMENT.md) documents deployment using Tailscale Funnel without exposing the local configuration API. Use unique authentication credentials; do not publish authentication state. Actual remote microphone/WebRTC operation depends on the client and network.
