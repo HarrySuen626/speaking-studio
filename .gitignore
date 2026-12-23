@@ -14,3 +14,8 @@ recordings/
 backup*/
 tencent-trial-usage.json*
 .DS_Store
+
+public-gateway/auth.json
+public-gateway/auth.json.*
+*.tmp
+*.swap

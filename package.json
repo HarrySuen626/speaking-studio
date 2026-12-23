@@ -1,11 +1,11 @@
 {
   "name": "speaking-studio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --check server.mjs && node --check public/app.js && node test-tencent.mjs"
+    "test": "node --check server.mjs && node --check public/app.js && node --check public-gateway/gateway.mjs && node test-tencent.mjs && node test-drill.mjs"
   },
   "dependencies": {
     "microsoft-cognitiveservices-speech-sdk": "1.53.0",

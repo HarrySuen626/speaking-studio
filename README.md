@@ -8,7 +8,7 @@
 
 - OpenAI GPT-Live 1.2 实时双工语音，通过 WebRTC 连接；点击开始一次即可持续讲话，点击 Stop 结束。
 - 腾讯云智聆口语评测新版（默认选用自由说模式）：准确度、流利度、识别文字及逐词得分，音素/重音细节以服务实际返回为准。如果未提供音素或韵律，不编造结果。
-- 每轮评测的结构化结果通过 GPT-Live data channel 注入会话；重要的发音问题可触发简洁指导，复读同词时提供分数比较。
+- 每轮评测会显示所有返回词的分数，并经 GPT-Live data channel 注入会话。明显低分的词可触发腾讯单词纠错跟读。
 - Azure Speech 可作为备选后端，尚未完成实测。
 - 内置 100 次腾讯云评测请求的本地试用上限（持久记录请求尝试次数，非腾讯云实际计费单位或账户账单上限）。
 - 浏览器响应式布局；主服务仅绑定本机，可选用独立的密码认证 HTTPS 网关让手机安全访问。
@@ -57,7 +57,9 @@ Microphone (browser)
                 browser data channel ── GPT-Live coaching
 ```
 
-The browser displays provider measurements and GPT-Live acknowledgments. Acknowledgment means context was accepted, not that a correction was necessarily spoken or correct. Accuracy/fluency scores are estimates, not proof of linguistic correctness. The free-speech mode does not guarantee individual phoneme evidence; targeted reference-word assessment is a future enhancement.
+The browser displays provider measurements and GPT-Live acknowledgments. Acknowledgment means context was accepted, not that a correction was necessarily spoken or correct. Accuracy/fluency scores are estimates, not proof of linguistic correctness. Free speech (Tencent mode 3) is used to screen for weak words. It does not establish a specific sound error. If a clearly weak word is found, the coach models it and the browser listens for an isolated attempt after the coach event is acknowledged. Mode 4 sends only the target word as its reference. Expected and detected phones and stress flags are used only when the assessment returns them. The first targeted score is the baseline; one retry on the same target and mode is used for comparison. The prompt resumes the original topic afterwards.
+
+The automatic drill is capped at three per browser session, with a cooldown and time limit. Use **Skip drill** at any time; use **Record manually** if the coach acknowledgment does not arrive. Each measured attempt spends one assessment request, and an already-submitted request is not refundable when skipped. No repeated requests are sent automatically for the same audio. The drill requires Tencent and does not use Azure.
 
 ### Security and privacy
 
@@ -67,18 +69,18 @@ Do not expose this prototype directly to the public internet. For phone or remot
 
 ## Tests and limitations
 
-Run `npm test`: JavaScript syntax checks and offline Tencent request signing/assessment normalization mock. No billed API calls. The original desktop prototype has passed a Live connection check and a real Tencent synthetic-English evaluation; human pronunciation quality and end-to-end spoken feedback need further evaluation. Browser acceptance and deployment outside localhost are not yet validated.
+Run `npm test`: JavaScript syntax checks and offline tests for Tencent request selection/normalization and the drill flow. No billed API calls. The browser live conversation workflow and a mode‑4 Tencent test with offline synthesized speech have been exercised. Scores remain estimates and this is not a calibrated pronunciation instrument.
 
 ## Roadmap
 
-- Selective scoring: natural conversation vs. on-demand feedback, targeted word/phoneme retry.
+- More control over when assessment and correction are offered.
 - Human-rated pronunciation and latency benchmarks.
 - Authenticated phone access, clear per-session cost and provider usage.
 - Optional local scoring engines.
 
 ## Version
 
-0.1.0 — initial desktop proof of concept. This is an experimental prototype. API credentials and personal deployment settings are never included. No license is specified; consult the owner before redistribution.
+0.2.0 — automatic targeted pronunciation coaching and redesigned responsive interface. This is an experimental prototype. API credentials and personal deployment settings are never included. No license is specified; consult the owner before redistribution.
 
 ## Optional public HTTPS access / 公网访问
 

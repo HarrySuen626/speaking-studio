@@ -28,6 +28,11 @@ async function backendCookie(){const r=await fetch(backend+'/',{signal:AbortSign
 async function proxy(req,res,path){if(!boundCookie)boundCookie=await backendCookie();
  const post=req.method==='POST',h={Cookie:boundCookie};
  if(post){h.Origin=backend;h['Content-Type']=req.headers['content-type']||'';}
+ if(path==='/api/assess'&&req.headers['x-studio-target']!==undefined){
+  const t=req.headers['x-studio-target'];
+  if(typeof t!=='string'||t.length>32||!(/^[A-Za-z]{2,28}(?:['-][A-Za-z]{1,10})?$/).test(t))return send(res,400,'Invalid drill word.');
+  h['X-Studio-Target']=t;
+ }
  const body=post?await read(req,path==='/api/assess'?3*1024*1024:96*1024):undefined;
  let r=await fetch(backend+path,{method:req.method,headers:h,body,redirect:'error',signal:AbortSignal.timeout(55000)});
  if(r.status===403){await r.arrayBuffer();boundCookie=await backendCookie();h.Cookie=boundCookie;r=await fetch(backend+path,{method:req.method,headers:h,body,redirect:'error',signal:AbortSignal.timeout(55000)})}
