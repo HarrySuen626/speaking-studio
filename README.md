@@ -78,7 +78,7 @@ Run `npm test`: JavaScript syntax checks and offline Tencent request signing/ass
 
 ## Version
 
-0.1.0 — initial desktop proof of concept. This repository intentionally remains private until publication settings and licensing are explicitly chosen.
+0.1.0 — initial desktop proof of concept. This is an experimental prototype. API credentials and personal deployment settings are never included. No license is specified; consult the owner before redistribution.
 
 ## Optional public HTTPS access / 公网访问
 
